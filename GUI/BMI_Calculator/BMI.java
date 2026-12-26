@@ -1,5 +1,7 @@
 package BMI_Calculator;
 
+import javax.swing.JOptionPane;
+
 import java.awt.Color;
 import java.awt.EventQueue;
 
@@ -87,38 +89,49 @@ public class BMI extends JFrame {
 		JButton button1 = new JButton("Calculate");
 		button1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				double height=Double.parseDouble(text1.getText());
-				double weight=Double.parseDouble(text2.getText());
-				double BMI=weight/(height*height);
+				double height;
+				double weight;
+				double BMI;
+				try {
+					height = BmiRules.parse(text1.getText(), "height");
+					weight = BmiRules.parse(text2.getText(), "weight");
+					BMI = BmiRules.bmi(height, weight);
+				} catch (IllegalArgumentException ex) {
+					// the old version crashed here on empty or non-number input
+					JOptionPane.showMessageDialog(contentPane, ex.getMessage(), "BMI", JOptionPane.WARNING_MESSAGE);
+					return;
+				}
 				String calbmi=String.format("%.2f",BMI);
 				text3.setText(calbmi);
-				
-				
-				if (BMI<=24.9) {
-					text3.setOpaque(true);
+				text3.setToolTipText(BmiRules.category(BMI));
+				text3.setOpaque(true);
+
+				if (BMI<18.5) {
+					text3.setBackground(Color.orange);
+					text3.setForeground(Color.black);
+				}
+				else if (BMI<25) {
 					text3.setBackground(Color.green);
 					text3.setForeground(Color.black);
 				}
-				else if(BMI<=29.9){
-					text3.setOpaque(true);
+				else if(BMI<30){
 					text3.setBackground(Color.blue);
 					text3.setForeground(Color.white);
 				}
-				else if(BMI<=34.9){
-					text3.setOpaque(true);
+				else if(BMI<35){
 					text3.setBackground(Color.yellow);
 					text3.setForeground(Color.black);
 				}
-				else if(BMI<=39.9){
-					text3.setOpaque(true);
+				else if(BMI<40){
 					text3.setBackground(Color.cyan);
 					text3.setForeground(Color.blue);
 				}
-				else if(BMI>39.9){
-					text3.setOpaque(true);
+				else {
 					text3.setBackground(Color.red);
 					text3.setForeground(Color.black);
 				}
+				JOptionPane.showMessageDialog(contentPane, "Your BMI is " + calbmi + ": " + BmiRules.category(BMI),
+						"BMI", JOptionPane.INFORMATION_MESSAGE);
 			}
 		});
 		button1.setBounds(39, 252, 89, 23);

@@ -1,10 +1,13 @@
-
 /*
- Read the file input.txt and copy it's content and stored in a variable then
- write that content in separate file output.txt
- Only using byte stream classes such as FileInputStream & FileOutputStream
+ Mini project 2: read a file, keep its content in a variable,
+ then write that content to another file.
+ Only uses byte stream classes: FileInputStream and FileOutputStream.
+
+ Run:  java ReadCopyWrite input.txt output.txt
+ (with no arguments it uses input.txt and output.txt in the current folder)
  */
 
+import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -13,39 +16,29 @@ import java.io.IOException;
 public class ReadCopyWrite {
 
 	public static void main(String[] args) {
-		try {
-			FileInputStream fin=new FileInputStream("C:\\Users\\Fathir\\Desktop\\input.txt");
-			FileOutputStream fout=new FileOutputStream("C:\\Users\\Fathir\\Desktop\\output.txt");
-			String s="";//to store the content that we are going to read
-			int i;
-			
-			try {
-				System.out.println("Reading the file.... ");
-				while ((i=fin.read())!=-1) {
-					//System.out.print((char)i);//read the file and print it in the console
-					
-					s+=(char)i;				
-					}//storing read string in variable s
-					//System.out.println(s);//print the value stored in variable s
-				System.out.println("copying file content.... ");
-				byte b[]=s.getBytes();//to write the code need to convert our string into byte
-				fout.write(b);
-				System.out.println("writing in to file.... ");
-				fout.close();
-				fin.close();	
-				
-				
-			} catch (IOException e) {
-				
-				e.printStackTrace();
+		// The first version had paths fixed to one Windows desktop, so it only ran on that PC.
+		String source = args.length > 0 ? args[0] : "input.txt";
+		String target = args.length > 1 ? args[1] : "output.txt";
+
+		// try-with-resources closes both files even if something goes wrong
+		try (FileInputStream fin = new FileInputStream(source)) {
+			System.out.println("Reading " + source + " ...");
+			ByteArrayOutputStream content = new ByteArrayOutputStream();
+			byte[] buffer = new byte[4096];
+			int count;
+			while ((count = fin.read(buffer)) != -1) {
+				content.write(buffer, 0, count); // reads in blocks, not one byte at a time
 			}
-			
-			
+
+			System.out.println("Writing " + target + " ...");
+			try (FileOutputStream fout = new FileOutputStream(target)) {
+				content.writeTo(fout); // bytes are copied exactly, so any file type works
+			}
+			System.out.println("Done: copied " + content.size() + " bytes.");
 		} catch (FileNotFoundException e) {
-			
-			e.printStackTrace();
+			System.out.println("Could not find " + source + ". Check the file name and folder.");
+		} catch (IOException e) {
+			System.out.println("Something went wrong: " + e.getMessage());
 		}
-
 	}
-
 }
